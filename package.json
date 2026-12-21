@@ -11,7 +11,7 @@
     "dev": "docker compose up -d && pnpm db:setup && turbo run dev",
     "typecheck": "turbo run typecheck",
     "lint": "turbo run lint",
-    "test": "turbo run test",
+    "test": "pnpm --filter @rbac/shared test",
     "clean": "turbo run clean",
     "db:generate": "pnpm --filter @rbac/database db:generate",
     "db:migrate": "pnpm --filter @rbac/database db:migrate",

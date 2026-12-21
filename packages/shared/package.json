@@ -18,6 +18,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
+    "pretest": "tsc -p tsconfig.build.json",
+    "test": "node --test test/*.test.mjs",
     "clean": "rm -rf dist"
   },
   "devDependencies": {
