@@ -13,14 +13,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # pnpm must be on PATH before setup-node: `cache: pnpm` makes setup-node
+      # run `pnpm store path` to compute the cache key, and without this step
+      # first it fails with "Unable to locate executable file: pnpm".
+      # The exact pnpm release comes from `packageManager` in the root package.json.
+      - uses: pnpm/action-setup@v4
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: pnpm
-
-      # The exact pnpm release comes from `packageManager` in the root package.json.
-      - uses: pnpm/action-setup@v4
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
