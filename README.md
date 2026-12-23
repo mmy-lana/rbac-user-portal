@@ -94,3 +94,10 @@ Hierarchical Constraints:
 - `pnpm docker:up`: Starts local PostgreSQL container in detached mode.
 - `pnpm docker:down`: Stops local PostgreSQL container.
 - `pnpm db:setup`: Re-runs database migrations and seed script.
+
+---
+
+## Retired credential notice
+
+An earlier revision of this repository contained a local-development seed passphrase in `packages/database/src/seed.ts`. It was removed from the working tree (`549b079`), seeding now fails closed without explicit `INITIAL_OWNER_EMAIL` / `INITIAL_OWNER_PASSWORD` values (minimum 12 characters), and the old value is treated as compromised. It remains recoverable from public Git history, was never used by a hosted deployment of this project, and must never be reused. Rotate it on any other system if it was ever reused there.
+
