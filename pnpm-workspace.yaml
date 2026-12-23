@@ -5,3 +5,8 @@ allowBuilds:
   bcrypt: true
   esbuild: true
 verifyDepsBeforeRun: false
+overrides:
+  body-parser: '>=2.4.0 <3'
+  multer: '>=2.5.0 <3'
+  react-router: '>=7.18.8 <8'
+  react-router-dom: '>=7.18.8 <8'
