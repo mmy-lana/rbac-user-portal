@@ -26,8 +26,8 @@ Hierarchical Constraints:
 ## Core Workflows
 
 1. **Bootstrap & Sign-in:**
-   - On initial database seeding, an active `OWNER` account is provisioned (`owner@vault.internal`).
-   - The owner signs in at `/login` using the seeded passphrase.
+   - On initial database seeding, an active `OWNER` account is provisioned from `INITIAL_OWNER_EMAIL` and `INITIAL_OWNER_PASSWORD`. Both are required — the seed fails closed if either is missing or the password is shorter than 12 characters.
+   - The owner signs in at `/login` using the configured password.
 2. **Invitation Dispatch:**
    - `OWNER` or `ADMIN` navigates to `/` and issues an invitation for a target email and role.
    - The server creates an invitation record with a 32-byte cryptographic token (hashed with SHA-256 in the database) valid for 72 hours.
@@ -67,21 +67,22 @@ Hierarchical Constraints:
    ```bash
    cp .env.example .env
    ```
+   Set `INITIAL_OWNER_EMAIL` and `INITIAL_OWNER_PASSWORD` (minimum 12 characters) in `.env`. There is no built-in default: the seed refuses to provision the initial `OWNER` without explicit values.
 
 2. **Launch development stack:**
    ```bash
    pnpm dev
    ```
-   *This command automatically starts the PostgreSQL container, applies database migrations, seeds initial RBAC roles/permissions, provisions the root `OWNER`, and starts both backend (port 3000) and frontend (port 5173).*
+   *This command automatically starts the PostgreSQL container, applies database migrations, seeds initial RBAC roles/permissions, provisions the root `OWNER` from the configured environment values, and starts both backend (port 3000) and frontend (port 5173).*
 
 3. **Application Endpoints:**
    - Web Console: `http://localhost:5173`
    - API Gateway: `http://localhost:3000/api/v1` (also proxied via `http://localhost:5173/api/v1`)
    - Health Probe: `http://localhost:3000/health`
 
-4. **Default Root Credentials:**
-   - Identity: `owner@vault.internal`
-   - Passphrase: `CorrectHorseBatteryStaple2026!`
+4. **Initial Owner Account:**
+   - Identity: the value you set for `INITIAL_OWNER_EMAIL` (for example `owner@vault.internal`).
+   - Password: the value you set for `INITIAL_OWNER_PASSWORD`; it is never committed and has no default.
 
 ---
 

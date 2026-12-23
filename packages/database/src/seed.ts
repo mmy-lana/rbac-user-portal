@@ -79,8 +79,13 @@ async function runSeed() {
   const userCount = existingUsers[0]?.count ?? 0;
 
   if (userCount === 0) {
-    const ownerEmail = process.env.INITIAL_OWNER_EMAIL || 'owner@vault.internal';
-    const ownerPassword = process.env.INITIAL_OWNER_PASSWORD || 'CorrectHorseBatteryStaple2026!';
+    const ownerEmail = process.env.INITIAL_OWNER_EMAIL?.trim();
+    const ownerPassword = process.env.INITIAL_OWNER_PASSWORD;
+    if (!ownerEmail || !ownerPassword || ownerPassword.length < 12) {
+      throw new Error(
+        'INITIAL_OWNER_EMAIL and INITIAL_OWNER_PASSWORD (min 12 chars) must be set explicitly before seeding the initial OWNER',
+      );
+    }
     const passwordHash = await bcrypt.hash(ownerPassword, 12);
 
     await db.insert(schema.users).values({
