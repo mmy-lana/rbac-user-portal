@@ -12,7 +12,8 @@ import {
   configureApiClient,
   refreshAccessToken,
 } from '../../../lib/api-client';
-import { useAuthStore } from '../store/auth-store';
+import { shouldAttemptBootRefresh } from '@rbac/shared';
+import { hasSessionHint, hasStoredProfile, useAuthStore } from '../store/auth-store';
 import type { MeResponseDto, Permission, SystemRole } from '@rbac/shared';
 
 /**
@@ -74,10 +75,18 @@ export function useSessionBootstrap(): { isRestoring: boolean } {
     let cancelled = false;
 
     void (async () => {
+      // A browser with neither the hint cookie nor a stored profile has no
+      // session to restore: skip the exchange instead of provoking a 401/429.
+      if (!shouldAttemptBootRefresh({ hasHintCookie: hasSessionHint(), hasStoredProfile: hasStoredProfile() })) {
+        setRestoring(false);
+        return;
+      }
+
       const refreshed = await refreshAccessToken();
       if (cancelled) return;
 
       if (!refreshed) {
+        useAuthStore.getState().clearSession();
         setRestoring(false);
         return;
       }

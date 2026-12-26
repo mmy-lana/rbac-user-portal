@@ -11,3 +11,4 @@ export * from './utils/datetime.util';
 export * from './utils/enum.util';
 export * from './utils/pagination.util';
 export * from './utils/permission.util';
+export * from './utils/session-hint.util';

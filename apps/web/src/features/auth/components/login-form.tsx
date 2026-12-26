@@ -41,9 +41,9 @@ export const LoginForm: React.FC = () => {
     }
 
     if (password.length === 0) {
-      next.password = 'Passphrase is required.';
+      next.password = 'Password is required.';
     } else if (password.length < 8) {
-      next.password = 'Passphrase must be at least 8 characters.';
+      next.password = 'Password must be at least 8 characters.';
     }
 
     setFieldErrors(next);
@@ -63,7 +63,7 @@ export const LoginForm: React.FC = () => {
       setFormError(
         error instanceof ApiError
           ? error.message
-          : 'The vault is unreachable. Verify connectivity and try again.'
+          : 'Could not reach the server. Check your connection and try again.'
       );
     }
   };
@@ -77,19 +77,19 @@ export const LoginForm: React.FC = () => {
             className="w-2.5 h-2.5 bg-vault-accent border border-vault-accent shrink-0"
           />
           <span className="text-[11px] font-mono uppercase tracking-[0.3em] text-vault-text-secondary truncate">
-            Vault Secure Gateway
+            RBAC User Portal
           </span>
         </div>
         <VaultBadge variant="neutral" indicator="square">
-          Encrypted
+          Access control
         </VaultBadge>
       </header>
 
       <div className="flex-1 flex items-center justify-center px-3 pb-8 tablet:px-6">
         <div className="w-full max-w-[420px]">
           <VaultCard
-            title="Security Clearance Challenge"
-            subtitle="Identity authentication required to enter the vault"
+            title="Sign in"
+            subtitle="Use your work email and password to open the user portal."
             className="w-full"
           >
             <form onSubmit={(event) => void handleSubmit(event)} noValidate>
@@ -114,29 +114,29 @@ export const LoginForm: React.FC = () => {
                 ) : null}
 
                 <VaultInput
-                  label="Security Identity Email"
+                  label="Email address"
                   type="email"
                   name="email"
                   autoComplete="username"
                   inputMode="email"
-                  placeholder="operator@vault.internal"
+                  placeholder="name@company.com"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
                   error={fieldErrors.email}
-                  helperText="The address provisioned for this vault tenant."
+                  helperText="The address your account was created with."
                   required
                   autoFocus
                 />
 
                 <VaultInput
-                  label="Cryptographic Passphrase"
+                  label="Password"
                   type="password"
                   name="password"
                   autoComplete="current-password"
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
                   error={fieldErrors.password}
-                  helperText="At least 8 characters. Sessions expire after 15 minutes of inactivity."
+                  helperText="At least 8 characters."
                   required
                 />
 
@@ -146,12 +146,12 @@ export const LoginForm: React.FC = () => {
                   isLoading={loginMutation.isPending}
                   className="w-full"
                 >
-                  Authenticate Key
+                  Sign in
                 </VaultButton>
 
                 <p className="text-[11px] font-mono text-vault-text-tertiary leading-relaxed text-center">
-                  Sessions are bound to this device. Signing out revokes the refresh
-                  credential server-side.
+                  Your session is kept in an HttpOnly cookie and refreshed for up to 7 days.
+                  Signing out revokes it on the server.
                 </p>
               </div>
             </form>

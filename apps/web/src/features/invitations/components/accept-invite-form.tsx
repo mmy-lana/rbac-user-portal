@@ -55,7 +55,7 @@ function scorePassphrase(passphrase: string): number {
 function strengthLabel(score: number): string {
   if (score <= 2) return 'Weak — add length and character variety';
   if (score <= 5) return 'Fair — add length or a symbol';
-  return 'Strong — suitable for a vault identity';
+  return 'Strong — a good password';
 }
 
 type ClaimPhase =
@@ -111,7 +111,7 @@ export const AcceptInviteForm: React.FC = () => {
       errors['password'] = `Passphrase must be at least ${MIN_PASSWORD_LENGTH} characters.`;
     }
     if (confirmPassword !== password) {
-      errors['confirmPassword'] = 'Passphrases do not match.';
+      errors['confirmPassword'] = 'Passwords do not match.';
     }
 
     setFieldErrors(errors);
@@ -129,7 +129,7 @@ export const AcceptInviteForm: React.FC = () => {
       setPhase({ kind: 'complete', user: result.user });
     } catch (error: unknown) {
       setSubmitError(
-        error instanceof ApiError ? error.message : 'The claim could not be completed.'
+        error instanceof ApiError ? error.message : 'The invitation could not be accepted.'
       );
     }
   };
@@ -144,11 +144,11 @@ export const AcceptInviteForm: React.FC = () => {
         <div className="flex items-center gap-2 min-w-0">
           <span aria-hidden="true" className="w-2.5 h-2.5 bg-vault-accent border border-vault-accent shrink-0" />
           <span className="text-[11px] font-mono uppercase tracking-[0.3em] text-vault-text-secondary truncate">
-            Vault Secure Gateway
+            RBAC User Portal
           </span>
         </div>
         <VaultBadge variant="emerald" indicator="dot">
-          Channel verified
+          Invitation link
         </VaultBadge>
       </div>
 
@@ -156,14 +156,14 @@ export const AcceptInviteForm: React.FC = () => {
         {phase.kind === 'validating' ? (
           <div role="status" aria-live="polite" className="px-4 text-center">
             <p className="text-xs font-mono uppercase tracking-widest text-vault-accent">
-              Verifying claim credential…
+              Checking your invitation…
             </p>
           </div>
         ) : null}
 
         {phase.kind === 'rejected' ? (
           <div className="px-3 w-full max-w-[480px]">
-            <VaultCard title="Claim rejected" subtitle="This invitation link cannot be used.">
+            <VaultCard title="Invitation not valid" subtitle="This invitation link cannot be used.">
               <div className="flex flex-col gap-4">
                 <div
                   role="alert"
@@ -185,7 +185,7 @@ export const AcceptInviteForm: React.FC = () => {
 
         {phase.kind === 'complete' ? (
           <div className="px-3 w-full max-w-[480px]">
-            <VaultCard title="Clearance finalized" subtitle="Your vault identity is now active.">
+            <VaultCard title="Account ready" subtitle="You can sign in with your email and password.">
               <div className="flex flex-col gap-4">
                 <div className="flex flex-col gap-2 border border-vault-accent-border bg-vault-accent-surface px-3 py-3">
                   <p className="text-[11px] font-mono uppercase tracking-widest text-vault-text-tertiary">
@@ -199,7 +199,7 @@ export const AcceptInviteForm: React.FC = () => {
                   </VaultBadge>
                 </div>
                 <VaultButton variant="primary" className="w-full" onClick={handleFinish}>
-                  Enter the vault
+                  Sign in
                 </VaultButton>
               </div>
             </VaultCard>
@@ -209,11 +209,11 @@ export const AcceptInviteForm: React.FC = () => {
         {phase.kind === 'form' ? (
           <div className="w-full max-w-[480px] border border-vault-border">
             <VaultCard
-              title="Finalize clearance"
+              title="Set up your account"
               subtitle={
                 issuedRole
-                  ? `Assigned enclave privilege: ${ROLE_LABELS[issuedRole]}`
-                  : 'Complete identity registration'
+                  ? `Role: ${ROLE_LABELS[issuedRole]}`
+                  : 'Enter your name and a password'
               }
             >
               <div className="mb-4">
@@ -253,7 +253,7 @@ export const AcceptInviteForm: React.FC = () => {
                   </div>
 
                   <VaultInput
-                    label="Passphrase"
+                    label="Password"
                     type="password"
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
@@ -270,7 +270,7 @@ export const AcceptInviteForm: React.FC = () => {
                       aria-valuemin={0}
                       aria-valuemax={STRENGTH_SEGMENTS}
                       aria-valuenow={strength}
-                      aria-label="Passphrase strength"
+                      aria-label="Password strength"
                       className="flex gap-1"
                     >
                       {Array.from({ length: STRENGTH_SEGMENTS }, (_, index) => (
@@ -294,7 +294,7 @@ export const AcceptInviteForm: React.FC = () => {
                   </div>
 
                   <VaultInput
-                    label="Confirm passphrase"
+                    label="Confirm password"
                     type="password"
                     value={confirmPassword}
                     onChange={(event) => setConfirmPassword(event.target.value)}

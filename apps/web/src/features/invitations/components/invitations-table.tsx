@@ -289,7 +289,7 @@ export const InvitationsTable: React.FC = () => {
           type="search"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="owner@vault.internal"
+          placeholder="owner@company.com"
           helperText="Filters the directory by the identity that issued the invitation."
         />
         <VaultSelect
@@ -302,11 +302,11 @@ export const InvitationsTable: React.FC = () => {
       </div>
 
       <VaultCard
-        title="Invitation Ledger"
+        title="Invitations"
         subtitle={
           pagination
             ? `${pagination.totalRecords} record${pagination.totalRecords === 1 ? '' : 's'} · page ${pagination.page} of ${Math.max(1, pagination.totalPages)}`
-            : 'Live invitation state'
+            : 'Invitation status'
         }
         action={
           <div className="flex flex-wrap items-center gap-2">
@@ -341,7 +341,7 @@ export const InvitationsTable: React.FC = () => {
         }
       >
         <VaultDataView
-          caption="Invitations issued for this vault tenant"
+          caption="Invitations issued for this workspace"
           columns={columns}
           rows={listQuery.data?.items ?? []}
           rowKey={(entity) => entity.id}

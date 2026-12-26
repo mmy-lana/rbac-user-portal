@@ -1,5 +1,11 @@
 import { create } from 'zustand';
-import { hasPermission, type MeResponseDto, type Permission } from '@rbac/shared';
+import {
+  hasPermission,
+  parseSessionHintCookie,
+  serializeSessionHintCookie,
+  type MeResponseDto,
+  type Permission,
+} from '@rbac/shared';
 
 /**
  * Client session state.
@@ -15,6 +21,31 @@ import { hasPermission, type MeResponseDto, type Permission } from '@rbac/shared
  */
 
 const STORAGE_KEY = 'vault.session.profile';
+
+/**
+ * Non-sensitive hint cookie (1 = a refresh cookie was issued to this browser).
+ * It carries no credential: it only tells the boot code whether a silent
+ * `POST /auth/refresh` can possibly succeed, so a first-time visitor does not
+ * trigger a 401 (and, after repeated visits, a 429) for a session that does not
+ * exist. The actual refresh credential stays HttpOnly.
+ */
+function setSessionHint(active: boolean): void {
+  if (typeof document === 'undefined') return;
+  try {
+    document.cookie = serializeSessionHintCookie(active);
+  } catch {
+    // Cookie access blocked: the refresh exchange simply runs on boot.
+  }
+}
+
+export function hasSessionHint(): boolean {
+  if (typeof document === 'undefined') return false;
+  return parseSessionHintCookie(document.cookie);
+}
+
+export function hasStoredProfile(): boolean {
+  return readPersistedProfile() !== null;
+}
 
 interface PersistedProfile {
   user: MeResponseDto;
@@ -69,6 +100,7 @@ export const useAuthStore = create<AuthState>((set) => ({
 
   setSession: (user, accessToken) => {
     writePersistedProfile(user);
+    setSessionHint(true);
     set({ user, accessToken, isRestoring: false, terminatedReason: null });
   },
 
@@ -82,6 +114,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   setRestoring: (isRestoring) => set({ isRestoring }),
 
   clearSession: (reason) => {
+    setSessionHint(false);
     writePersistedProfile(null);
     set({ user: null, accessToken: null, isRestoring: false, terminatedReason: reason ?? null });
   },
