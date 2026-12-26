@@ -51,6 +51,8 @@ export interface AppEnvironment {
   nodeEnv: NodeEnvironment;
   isProduction: boolean;
   port: number;
+  /** Bind address for the HTTP listener. Loopback by default; `0.0.0.0` inside a container. */
+  host: string;
   webAppOrigin: string;
   jwtAccessSecret: string;
   jwtRefreshSecret: string;
@@ -84,6 +86,24 @@ function readPort(): number {
     throw new Error(`Invalid PORT value "${raw}". Expected an integer between 1 and 65535.`);
   }
   return parsed;
+}
+
+/**
+ * Bind address for the API listener.
+ *
+ * Defaults to loopback so a local review/development process is not reachable
+ * from the LAN. Containers (or a reverse-proxy sidecar) opt in explicitly with
+ * `HOST=0.0.0.0`, which is the only value Docker needs for port publishing.
+ */
+function readHost(): string {
+  const raw = process.env.HOST?.trim();
+  if (!raw) return '127.0.0.1';
+  if (/\s/.test(raw) || !/^[A-Za-z0-9.:\[\]_\-]+$/.test(raw)) {
+    throw new Error(
+      `Invalid HOST value "${raw}". Expected a bind address such as 127.0.0.1 or 0.0.0.0.`
+    );
+  }
+  return raw;
 }
 
 function readOrigin(isProduction: boolean): string {
@@ -159,6 +179,7 @@ export function loadAppEnvironment(): AppEnvironment {
     nodeEnv,
     isProduction,
     port: readPort(),
+    host: readHost(),
     webAppOrigin: readOrigin(isProduction),
     jwtAccessSecret: accessSecret,
     jwtRefreshSecret: refreshSecret,

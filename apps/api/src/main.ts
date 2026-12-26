@@ -73,11 +73,14 @@ async function bootstrap(): Promise<void> {
   // deploy and SIGTERM, rather than being severed mid-request.
   app.enableShutdownHooks();
 
-  await app.listen(env.port, '0.0.0.0');
+  // Bind address is configurable (HOST, loopback by default); a container sets
+  // HOST=0.0.0.0 so published ports stay reachable.
+  await app.listen(env.port, env.host);
 
   process.stdout.write(`
 --------------------------------------------------
-  VAULT BACKEND ONLINE -> PORT ${env.port}
+  VAULT BACKEND ONLINE -> ${env.host}:${env.port}
+  - Bind address: ${env.host}${env.host === '127.0.0.1' || env.host === '0.0.0.0' ? '' : ' (set HOST=0.0.0.0 for containers; 127.0.0.1 for loopback)'}
   - API Gateway:  http://localhost:${env.port}/api/v1
   - Health Probe: http://localhost:${env.port}/health
   - Web UI:       http://localhost:5173
